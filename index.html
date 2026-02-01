@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBC Heroic Key Attunement</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --gold: #d4a94c;
+            --gold-light: #f0d890;
+            --gold-dark: #8b6914;
+            --fel-green: #7fff00;
+            --fel-glow: #4dff00;
+            --bg-dark: #0a0908;
+            --bg-card: #151210;
+            --bg-hover: #1d1915;
+            --text: #c9bfb0;
+            --text-dim: #7a7060;
+            --border: #2a231c;
+            --border-light: #3d342a;
+            --completed-bg: #0d120a;
+            --completed-text: #4a5a3a;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Crimson Text', Georgia, serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Atmospheric background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% 0%, rgba(139, 105, 20, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 60% 40% at 20% 100%, rgba(77, 255, 0, 0.03) 0%, transparent 40%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(77, 255, 0, 0.03) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Noise texture overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .portal-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+
+        .portal-icon::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--fel-green) 0%, transparent 70%);
+            opacity: 0.3;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .portal-icon::after {
+            content: '◈';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--fel-green);
+            text-shadow: 0 0 20px var(--fel-glow), 0 0 40px var(--fel-glow);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            font-weight: 700;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            text-shadow: 0 2px 10px rgba(212, 169, 76, 0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+        }
+
+        /* Progress bar */
+        .progress-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+        }
+
+        .progress-count {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .progress-count span {
+            color: var(--fel-green);
+            text-shadow: 0 0 8px var(--fel-glow);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+            border-radius: 3px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Checklist */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .task {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gold-dark);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .task:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-light);
+        }
+
+        .task:hover::before {
+            opacity: 1;
+        }
+
+        .task.completed {
+            background: var(--completed-bg);
+            border-color: rgba(77, 255, 0, 0.1);
+        }
+
+        .task.completed::before {
+            background: var(--fel-green);
+            opacity: 0.5;
+        }
+
+        .task.completed .task-text {
+            color: var(--completed-text);
+            text-decoration: line-through;
+            text-decoration-color: rgba(77, 255, 0, 0.3);
+        }
+
+        .task.completed .step-num {
+            color: var(--fel-green);
+            opacity: 0.5;
+        }
+
+        .step-num {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gold);
+            min-width: 2rem;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .task-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            transition: color 0.2s ease;
+        }
+
+        /* Custom checkbox */
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border-light);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .task:hover .checkbox {
+            border-color: var(--gold-dark);
+        }
+
+        .task.completed .checkbox {
+            background: var(--fel-green);
+            border-color: var(--fel-green);
+            box-shadow: 0 0 12px rgba(77, 255, 0, 0.4);
+        }
+
+        .checkbox svg {
+            width: 14px;
+            height: 14px;
+            stroke: var(--bg-dark);
+            stroke-width: 3;
+            fill: none;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s ease;
+        }
+
+        .task.completed .checkbox svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Decorative dividers */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+        }
+
+        .divider-icon {
+            color: var(--gold-dark);
+            font-size: 1rem;
+        }
+
+        /* Reset button */
+        .reset-section {
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .reset-btn {
+            font-family: 'Cinzel', serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 0.75rem 2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            color: #c44;
+            border-color: #c44;
+            background: rgba(204, 68, 68, 0.1);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+
+        footer p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            opacity: 0.6;
+        }
+
+        /* Completion celebration */
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .celebration.show {
+            opacity: 1;
+        }
+
+        .celebration-text {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            text-shadow:
+                0 0 20px rgba(212, 169, 76, 0.8),
+                0 0 40px rgba(212, 169, 76, 0.5),
+                0 0 60px rgba(212, 169, 76, 0.3);
+            animation: celebratePulse 1s ease-in-out infinite;
+        }
+
+        @keyframes celebratePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem 1rem 3rem;
+            }
+
+            header {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .portal-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .task {
+                padding: 0.875rem 1rem;
+                gap: 0.75rem;
+            }
+
+            .task-text {
+                font-size: 0.9rem;
+            }
+
+            .step-num {
+                font-size: 0.7rem;
+                min-width: 1.5rem;
+            }
+
+            .checkbox {
+                width: 20px;
+                height: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="portal-icon"></div>
+            <h1>Heroic Attunement</h1>
+            <p class="subtitle">The Burning Crusade</p>
+        </header>
+
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="progress-label">Progress</span>
+                <span class="progress-count"><span id="completed-count">0</span> / 33</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="checklist" id="checklist"></div>
+
+        <div class="reset-section">
+            <button class="reset-btn" onclick="resetProgress()">Reset Progress</button>
+        </div>
+
+        <footer>
+            <p>For the Horde. For the Alliance. For Outland.</p>
+        </footer>
+    </div>
+
+    <div class="celebration" id="celebration">
+        <div class="celebration-text">Attunement Complete!</div>
+    </div>
+
+    <script>
+        const tasks = [
+            "Set Hearthstone to Honour Hold.",
+            "Do 1 run of Hellfire Ramparts to loot the quest 'Dark Tidings', turn it in, and pick up the follow-up 'The Blood is Life' for Blood Furnace.",
+            "Run Blood Furnace until Honoured with Honour Hold (≈12 clears).",
+            "Turn in 'The Blood is Life' after reaching Honoured with Honour Hold.",
+            "Set Hearthstone to Telredor in Zangarmarsh.",
+            "Pick up 'Lost in Action' at the entrance of Underbog / Slave Pens.",
+            "Do 1 run of Underbog to complete 'Lost in Action.'",
+            "Run Slave Pens until Honoured with Cenarion Expedition and level 64 (≈10 clears).",
+            "Turn in 'Lost in Action' after hitting Honoured with Cenarion Expedition.",
+            "Go to Shattrath, set Hearthstone, and complete Aldor/Scryers intro quest.",
+            "Pick up 'Safety Is Job One' and 'Undercutting the Competition' outside Mana-Tombs.",
+            "Run Mana-Tombs until Honoured with the Consortium and level 65 (≈9 clears).",
+            "Turn in 'Safety Is Job One' and 'Undercutting the Competition'.",
+            "Complete the Ring of Blood questline in Nagrand at level 65 (or skip for gold later).",
+            "Run Auchenai Crypts until level 66 (Lower City rep).",
+            "At level 66, go to Caverns of Time (Tanaris) and complete the intro quest.",
+            "Run Old Hillsbrad Foothills until level 67.",
+            "Start Alcatraz key quest chain in Netherstorm beginning with 'Consortium Crystal Collection' until sent to The Mechanar & Botanica.",
+            "Run Sethekk Halls until level 68 and Honoured with Lower City and loot Shadow Labyrinth key.",
+            "Pick up quest chain from Archmage Alturus outside Karazhan and follow until sent to Shadow Labyrinth.",
+            "Pick up 'Trouble at Auchindoun' in Shattrath.",
+            "Run Shadow Labyrinth and turn in 'Find Spy To'gun' inside the dungeon.",
+            "Loot 1st Key Fragment after the final boss in Shadow Labyrinth.",
+            "Return to Khadgar in Shattrath to receive the 2nd Key Fragment quest.",
+            "Go to Steamvault in Zangarmarsh and clear the dungeon for the 2nd Key Fragment.",
+            "Farm Steamvault until Revered with Cenarion Expedition (≈7 clears).",
+            "Buy 4 Fel Iron Bars, 2 Arcane Dust, and 4 Motes of Fire for the Shattered Halls gate key quest chain.",
+            "Farm Shattered Halls until Revered with Honour Hold (≈8 clears).",
+            "Farm any remaining dungeons if not level 70 yet.",
+            "Clear The Mechanar and Botanica once each, then return to Shattrath to progress Arcatraz attunement.",
+            "Clear Arcatraz for the third Key Fragment quest.",
+            "Return to Khadgar in Shattrath, then clear Black Morass one final time to complete Karazhan attunement.",
+            "Grind Botanica for Sha'tar reputation to unlock the final heroic dungeon key."
+        ];
+
+        const STORAGE_KEY = 'tbc-attunement-progress';
+
+        function loadProgress() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : {};
+        }
+
+        function saveProgress(progress) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        }
+
+        function updateProgress() {
+            const progress = loadProgress();
+            const completed = Object.values(progress).filter(Boolean).length;
+            const percentage = (completed / tasks.length) * 100;
+
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+
+            // Show celebration when all complete
+            const celebration = document.getElementById('celebration');
+            if (completed === tasks.length) {
+                celebration.classList.add('show');
+            } else {
+                celebration.classList.remove('show');
+            }
+        }
+
+        function toggleTask(index) {
+            const progress = loadProgress();
+            progress[index] = !progress[index];
+            saveProgress(progress);
+
+            const taskEl = document.querySelector(`[data-index="${index}"]`);
+            taskEl.classList.toggle('completed', progress[index]);
+
+            updateProgress();
+        }
+
+        function resetProgress() {
+            if (confirm('Reset all progress? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                document.querySelectorAll('.task').forEach(el => {
+                    el.classList.remove('completed');
+                });
+                updateProgress();
+            }
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist');
+            const progress = loadProgress();
+
+            tasks.forEach((task, index) => {
+                const isCompleted = progress[index] || false;
+
+                const taskEl = document.createElement('div');
+                taskEl.className = `task${isCompleted ? ' completed' : ''}`;
+                taskEl.dataset.index = index;
+                taskEl.onclick = () => toggleTask(index);
+
+                taskEl.innerHTML = `
+                    <span class="step-num">${index + 1}</span>
+                    <span class="task-text">${task}</span>
+                    <div class="checkbox">
+                        <svg viewBox="0 0 24 24">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                `;
+
+                container.appendChild(taskEl);
+            });
+
+            updateProgress();
+        }
+
+        // Initialize
+        renderChecklist();
+    </script>
+</body>
+</html>
